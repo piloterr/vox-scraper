@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction")
+	params.Set("query", "https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/vox/article?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

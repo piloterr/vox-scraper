@@ -14,7 +14,7 @@ public class ArticleExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction");
+        String query = "query=" + enc("https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/vox/article?" + query))

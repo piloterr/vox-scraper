@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction",
+  "query": "https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/vox/article?${params}`, {

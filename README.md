@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Vox Scraper API by Piloterr – scrape Vox data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=vox-scraper"><img src="images/banner.png" alt="Vox Scraper API by Piloterr – scrape Vox data as JSON" width="100%"></a>
 </p>
 
 # Vox Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=vox-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Vox Scraper API** lets you extract public data from Vox as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Vox Article API** — Read one Vox story: headline, byline, timestamps, and paragraphs.
-- **Vox Search API** — List Vox stories from the front page or a keyword.
+- **Vox Article API** — Get a Vox article from its URL as JSON: title, summary, authors, publication date, section, main image and the text of the story.
+- **Vox Search API** — List the latest Vox stories as JSON, filter them by a word of the headline, and get each story's title and link for further reading.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Vox Article API](#vox-article-api) | `/v2/vox/article` | 100 | Read one Vox story |
-| [Vox Search API](#vox-search-api) | `/v2/vox/search` | 100 | List Vox stories from the front page or a keyword. |
+| [Vox Article API](#vox-article-api) | `/v2/vox/article` | 100 | Get a Vox article from its URL as JSON |
+| [Vox Search API](#vox-search-api) | `/v2/vox/search` | 100 | List the latest Vox stories as JSON, filter them by a word of the headline, and get each story's title and link for further reading. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=vox-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Vox Article API
 
-Read one Vox story: headline, byline, timestamps, and paragraphs.
+Get a Vox article from its URL as JSON: title, summary, authors, publication date, section, main image and the text of the story.
 
 `GET | POST https://api.piloterr.com/v2/vox/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Vox story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Vox article URL. |
+| `query` | string | ✅ | URL of a vox.com article, or its path starting with /. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/vox/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction",
+        "query": "https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type VoxArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction",
+  "query": "https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/vox/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/vox/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction"}
+{"query": "https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis"}
 ```
 </details>
 
@@ -124,19 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction",
-  "title": "Is it time to worry about AI taking over the world?",
+  "url": "https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis",
+  "title": "The most important turning point in Trump’s presidency",
   "authors": [
     "example"
   ],
-  "section": "Future Perfect",
-  "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/VoxV3_GettyImages-1366945793_01.gif?quality=90&strip=all&crop=0,10.7329842931…",
+  "section": "Politics",
+  "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/GettyImages-2260826258.jpg?quality=90&strip=all&crop=0,9.5706401989125,100,80…",
   "paragraphs": [
-    "Your biggest AI anxieties right now might be about bank account hacks, cyberattacks, or full-on internet or grid outages. But these risks…",
-    "“For most people in this room, the most likely reason they will die is because of an AI accident,” the AI safety pioneer Paul Christiano …"
+    "We’re nearing the halfway point of the second Trump administration, and it’s striking how much the situation has changed since it began.",
+    "President Donald Trump’s first year back in office brought one shocking development after another, as Trump tried to smash through guardr…"
   ],
-  "description": "Paul Christiano is worried about AI takeover. But will AI really kill us all?",
-  "published_at": "2026-12-02T20:20:00+00:00"
+  "updated_at": "2026-12-28T11:00:00+00:00",
+  "description": "Minneapolis changed the trajectory of Trump’s second term",
+  "published_at": "2026-12-28T11:00:00+00:00"
 }
 ```
 
@@ -144,18 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | Address of the article. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names of the authors. |
+| `section` | string | Section of the site. |
+| `image_url` | string | Main image of the article. |
+| `paragraphs` | string[] | Text of the story, one paragraph per item. |
+| `updated_at` | string | Last update date, ISO 8601. |
+| `description` | string | Summary of the article. |
+| `published_at` | string | Publication date, ISO 8601. |
 
 ## Vox Search API
 
-List Vox stories from the front page or a keyword.
+List the latest Vox stories as JSON, filter them by a word of the headline, and get each story's title and link for further reading.
 
 `GET | POST https://api.piloterr.com/v2/vox/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +166,8 @@ List Vox stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Vox URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Words that must appear in a headline, or a vox.com page URL. Empty lists the front page. |
+| `page` | number | — | Page of 20 stories, starting at 1. |
 
 ### Python example
 
@@ -177,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/vox/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.vox.com",
+        "query": "trump",
     },
     timeout=120,
 )
@@ -194,7 +197,6 @@ type VoxSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +208,7 @@ type VoxSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.vox.com",
+  "query": "trump",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/vox/search?${params}`, {
@@ -227,7 +229,7 @@ POST https://api.piloterr.com/v2/vox/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.vox.com"}
+{"query": "trump"}
 ```
 </details>
 
@@ -239,9 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction",
-      "title": "Is it time to worry about AI taking over the world?",
-      "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/VoxV3_GettyImages-1366945793_01.gif?quality=90&strip=all&crop=0,10.7329842931…"
+      "url": "https://www.vox.com/today-explained-newsletter/514927/marco-rubio-2028-campaign-cuba-ambitions",
+      "title": "Does Marco Rubio want to be president of the US — or Cuba?"
+    },
+    {
+      "url": "https://www.vox.com/politics/515728/trump-2026-retrospective-alex-pretti-shooting-minneapolis",
+      "title": "The most important turning point in Trump’s presidency"
     }
   ],
   "pagination": {
@@ -249,7 +254,7 @@ Example response from the API reference, abridged — real values depend on the 
     "page": 1,
     "per_page": 20,
     "total_pages": 2,
-    "total_results": 34
+    "total_results": 30
   }
 }
 ```
@@ -258,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories found, each with title and url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results, total_pages and next (a URL or null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Vox plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Vox plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=vox-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/vox/article` **100**, `/v2/vox/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/vox/article` **100**, `/v2/vox/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=vox-scraper) for plans.
 
 ### What data does the Vox API return?
 
-Each endpoint returns structured JSON: **Vox Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Vox Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Vox Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Vox Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Vox results?
 
@@ -355,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=vox-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=vox-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=vox-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=vox-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Vox is a trademark of its respective owner. This repository is not affiliated with or endorsed by Vox. Examples are released under the MIT license.</sub>
